@@ -34,8 +34,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v6.8.0
         with:
           python-version: '3.12'
       - name: Install
@@ -64,7 +64,7 @@ jobs:
             --include-raw-fallback
       - name: Compress artifacts
         run: tar -C artifacts -czf openneuro-meg-catalog.tar.gz openneuro_meg_catalog.jsonl openneuro_meg_catalog.jsonl.summary.json openneuro_meg_shards.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4.6.2
         with:
           name: openneuro-meg-catalog
           path: openneuro-meg-catalog.tar.gz

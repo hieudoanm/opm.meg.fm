@@ -43,11 +43,11 @@ jobs:
       shard_chunks: ${{ steps.indices.outputs.shard_chunks }}
       shard_count: ${{ steps.indices.outputs.shard_count }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v6.8.0
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4.3.0
         if: ${{ inputs.catalog_run_id != '' }}
         with:
           name: openneuro-meg-catalog
@@ -105,7 +105,7 @@ jobs:
           print('shard_chunks=' + json.dumps(chunks))
           print('shard_count=' + str(len(indices)))
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4.6.2
         with:
           name: preprocess-shard-plan
           path: artifacts/openneuro_meg_shards.json
@@ -117,11 +117,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v6.8.0
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4.3.0
         with:
           name: preprocess-shard-plan
           path: artifacts
@@ -136,7 +136,7 @@ jobs:
             --shard-index 0 --output-root data/raw --workers 2
           uv run --no-sync --project packages/pipeline python -m opm_meg_ai preprocess artifacts/openneuro_meg_shards.json \
             --shard-index 0 --input-root data/raw --output-dir tensors/smoke --config "$CONFIG"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4.6.2
         with:
           name: smoke-meg-tensors
           path: tensors/smoke
@@ -153,11 +153,11 @@ jobs:
       matrix:
         shard_chunk: ${{ fromJSON(needs.plan.outputs.shard_chunks) }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v6.8.0
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4.3.0
         with:
           name: preprocess-shard-plan
           path: artifacts
