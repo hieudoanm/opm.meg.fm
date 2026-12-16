@@ -54,7 +54,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4.3.0
+      - uses: actions/download-artifact@v8.0.2
         if: ${{ inputs.dataset_ids == '' && inputs.catalog_run_id != '' }}
         with:
           name: openneuro-meg-catalog
@@ -106,7 +106,7 @@ jobs:
           print('chunks=' + json.dumps(chunks))
           print('dataset_count=' + str(len(ids)))
           PY
-      - uses: actions/upload-artifact@v4.6.2
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: production-preprocess-plan
           path: artifacts/production_datasets.json
