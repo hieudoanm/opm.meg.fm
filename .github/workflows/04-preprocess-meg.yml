@@ -44,7 +44,7 @@ jobs:
       shard_count: ${{ steps.indices.outputs.shard_count }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v6.8.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.12'
       - uses: actions/download-artifact@v4.3.0
@@ -118,7 +118,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v6.8.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.12'
       - uses: actions/download-artifact@v4.3.0
@@ -154,7 +154,7 @@ jobs:
         shard_chunk: ${{ fromJSON(needs.plan.outputs.shard_chunks) }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v6.8.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.12'
       - uses: actions/download-artifact@v4.3.0
