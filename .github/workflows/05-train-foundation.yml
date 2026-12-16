@@ -41,8 +41,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v6.8.0
         with:
           python-version: '3.12'
       - name: Install dependencies
@@ -60,7 +60,7 @@ jobs:
             --recording runs/smoke/recording \
             --out runs/smoke \
             --steps "$STEPS"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4.6.2
         with:
           name: opm-meg-ai-smoke-run
           path: runs/smoke
@@ -71,8 +71,8 @@ jobs:
     runs-on: [self-hosted, linux, x64, gpu, large-storage]
     timeout-minutes: 4320
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v6.8.0
         with:
           python-version: '3.12'
       - name: Install
