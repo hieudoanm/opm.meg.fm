@@ -73,7 +73,7 @@ jobs:
         dataset_chunk: ${{ fromJSON(needs.datasets.outputs.chunks) }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v6.8.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.12'
       - name: Install tools
