@@ -1,0 +1,72 @@
+name: 01 / OpenNeuro MEG catalog
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    - cron: '23 4 * * 0'
+  workflow_dispatch:
+    inputs:
+      max_datasets:
+        description: 'Optional cap for smoke runs applied after dataset selection; empty means no cap'
+        required: false
+        default: ''
+      dataset_ids:
+        description: 'Optional comma-separated override; empty uses the fixed dataset registry'
+        required: false
+        default: ''
+      workers:
+        description: 'Concurrent snapshot-tree requests'
+        required: false
+        default: '4'
+      shard_gb:
+        description: 'Maximum input bytes per processing shard'
+        required: false
+        default: '25'
+
+concurrency:
+  group: openneuro-meg-catalog-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: |
+          uv sync --locked --project packages/pipeline
+      - name: Scan OpenNeuro metadata
+        env:
+          MAX_DATASETS: ${{ inputs.max_datasets || '' }}
+          DATASET_IDS: ${{ inputs.dataset_ids || '' }}
+          WORKERS: ${{ inputs.workers || '4' }}
+        run: |
+          mkdir -p artifacts
+          if [ -z "$DATASET_IDS" ]; then DATASET_IDS="$(scripts/openneuro-dataset-ids.sh)"; fi
+          args=(--include-files --workers "$WORKERS" --output artifacts/openneuro_meg_catalog.jsonl)
+          if [ -n "$MAX_DATASETS" ]; then args+=(--max-datasets "$MAX_DATASETS"); fi
+          if [ -n "$DATASET_IDS" ]; then args+=(--dataset-ids "$DATASET_IDS"); fi
+          uv run --no-sync --project packages/pipeline python -m opm_meg_ai catalog "${args[@]}"
+      - name: Build shard plan
+        env:
+          SHARD_GB: ${{ inputs.shard_gb || '25' }}
+        run: |
+          uv run --no-sync --project packages/pipeline python -m opm_meg_ai plan artifacts/openneuro_meg_catalog.jsonl \
+            --output artifacts/openneuro_meg_shards.json \
+            --shard-gb "$SHARD_GB" \
+            --prefer preproc \
+            --include-raw-fallback
+      - name: Compress artifacts
+        run: tar -C artifacts -czf openneuro-meg-catalog.tar.gz openneuro_meg_catalog.jsonl openneuro_meg_catalog.jsonl.summary.json openneuro_meg_shards.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openneuro-meg-catalog
+          path: openneuro-meg-catalog.tar.gz
+          compression-level: 0
+          retention-days: 30

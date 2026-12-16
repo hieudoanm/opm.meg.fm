@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#FFFFFF"/>
+  <!-- horseshoe magnet, Feather/Fi stroke style -->
+  <g fill="none" stroke="#0A0A0A" stroke-width="42" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M168 118V288a88 88 0 0 0 176 0V118"/>
+    <path d="M118 118h50M344 118h50"/>
+  </g>
+</svg>

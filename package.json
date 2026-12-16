@@ -1,0 +1,48 @@
+{
+  "name": "@opm.meg.fm/workspace",
+  "version": "0.0.1",
+  "private": true,
+  "description": "opm.meg.fm - OPM-MEG foundation model: training pipeline + inference package",
+  "keywords": [
+    "neuroscience",
+    "meg",
+    "opm-meg",
+    "foundation-model",
+    "brain"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "hieudoanm",
+    "email": "hieu.doan.professional@gmail.com",
+    "url": "https://hieudoanm.github.io"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": "26.15.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @opm.meg.fm/landing dev",
+    "lint": "pnpm --filter @opm.meg.fm/landing lint",
+    "build": "pnpm --filter @opm.meg.fm/landing build",
+    "format": "pnpm --filter @opm.meg.fm/landing format",
+    "typecheck": "pnpm --filter @opm.meg.fm/landing typecheck",
+    "prepare": "husky || true"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.0",
+    "prettier": "3.10.3",
+    "prettier-plugin-tailwindcss": "0.8.1"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,md,mdx,css,scss,html,yml,yaml}": "prettier --cache --write",
+    "*.py": [
+      "uv run --no-sync --project packages/pipeline ruff check --fix",
+      "uv run --no-sync --project packages/pipeline ruff format",
+      "uv run --no-sync --project packages/python ruff check --fix",
+      "uv run --no-sync --project packages/python ruff format"
+    ]
+  }
+}

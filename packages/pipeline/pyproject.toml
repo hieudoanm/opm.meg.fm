@@ -1,0 +1,80 @@
+[project]
+name = "opm-meg-ai"
+version = "0.1.0"
+description = "OPM-first brain foundation model: datasets, preprocessing, tokenisation, models, objectives, evaluation"
+requires-python = ">=3.12"
+dependencies = [
+    "mne==1.13.2",
+    "numpy>=2.0",
+    "torch>=2.15",
+    "zarr==3.4.2",
+    "pyyaml>=6.0",
+    "matplotlib>=3.8",
+    "scipy>=1.12",
+    "cloudscraper>=1.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = [
+    "src/opm_meg_ai",
+    "opm-meg-ai-fetch/opm_meg_ai_fetch",
+    "opm-meg-ai-set/opm_meg_ai_set",
+    "opm-meg-ai-train/opm_meg_ai_train",
+    "opm-meg-ai-bench/opm_meg_ai_bench",
+    "opm-meg-ai-report/opm_meg_ai_report",
+]
+
+[tool.pytest.ini_options]
+pythonpath = [
+    "src",
+    "opm-meg-ai-fetch", "opm-meg-ai-set", "opm-meg-ai-train",
+    "opm-meg-ai-bench", "opm-meg-ai-report",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff==0.15.8"]
+
+# CPU-only torch on Linux CI; default (CUDA/MPS-capable) wheels elsewhere.
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = [
+    "src",
+    "opm-meg-ai-fetch",
+    "opm-meg-ai-set",
+    "opm-meg-ai-train",
+    "opm-meg-ai-bench",
+    "opm-meg-ai-report",
+    "tests",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP", "C4", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "opm_meg_ai",
+    "opm_meg_ai_fetch",
+    "opm_meg_ai_set",
+    "opm_meg_ai_train",
+    "opm_meg_ai_bench",
+    "opm_meg_ai_report",
+]

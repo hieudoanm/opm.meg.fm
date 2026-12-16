@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Ruff check (pipeline)
+        run: uvx ruff@0.15.8 check packages/pipeline
+      - name: Ruff format (pipeline)
+        run: uvx ruff@0.15.8 format --check packages/pipeline
+      - name: Ruff check (model)
+        run: uvx ruff@0.15.8 check packages/python/src packages/python/tests
+      - name: Ruff format (model)
+        run: uvx ruff@0.15.8 format --check packages/python/src packages/python/tests
+
+  test-pipeline:
+    name: pytest (pipeline)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+      - name: Set up Python + uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: uv sync --locked --project packages/pipeline
+      - name: Run tests
+        run: uv run --no-sync --project packages/pipeline pytest packages/pipeline/tests/ -q
+
+  test-model:
+    name: pytest + sdist (model)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/python
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - name: Sync dependencies
+        run: uv sync
+      - name: Test (pytest)
+        run: uv run pytest -q
+      - name: Build sdist
+        run: uv build --sdist
+      - name: Upload sdist artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: opm-meg-model-sdist
+          path: packages/python/dist/*.tar.gz
+          retention-days: 7
+
+  release:
+    name: Release - Model
+    needs: [lint, test-model]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/python
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Build sdist
+        run: uv build --sdist
+      - name: Create versioned release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" dist/*.tar.gz \
+            --verify-tag --generate-notes
+      - name: Refresh latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --cleanup-tag --yes 2>/dev/null || true
+          gh release create latest dist/*.tar.gz \
+            --latest --title "latest" \
+            --notes "Rolling release — newest build on every push. Versioned tags (v*) get their own release."

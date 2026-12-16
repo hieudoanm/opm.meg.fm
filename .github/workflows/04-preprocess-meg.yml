@@ -1,0 +1,196 @@
+name: 04 / Preprocess MEG shards
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Smoke uses one file on a hosted runner; production uses self-hosted storage'
+        type: choice
+        options: [smoke, production]
+        default: smoke
+      dataset_ids:
+        description: 'Optional comma-separated override; empty uses the catalog artifact or fixed dataset registry'
+        required: false
+        default: ''
+      catalog_run_id:
+        description: 'Optional workflow run ID containing openneuro-meg-catalog'
+        required: false
+        default: ''
+      max_files_per_dataset:
+        description: 'Optional cap input files per dataset; empty means no cap in production'
+        required: false
+        default: ''
+      shard_gb:
+        description: 'Maximum input bytes per shard'
+        required: false
+        default: '5'
+      config:
+        description: 'opm_meg_ai_set preprocessing config'
+        required: false
+        default: 'configs/preprocess/meg_baseline.yaml'
+      storage_root:
+        description: 'Production runner storage root'
+        required: false
+        default: '/mnt/opm-meg-fm'
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shard_chunks: ${{ steps.indices.outputs.shard_chunks }}
+      shard_count: ${{ steps.indices.outputs.shard_count }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.catalog_run_id != '' }}
+        with:
+          name: openneuro-meg-catalog
+          run-id: ${{ inputs.catalog_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install
+        run: |
+          uv sync --locked --project packages/pipeline
+      - name: Prepare catalogue
+        env:
+          DATASET_IDS: ${{ inputs.dataset_ids }}
+        run: |
+          mkdir -p artifacts
+          if [ -z "$DATASET_IDS" ]; then DATASET_IDS="$(scripts/openneuro-dataset-ids.sh)"; fi
+          if [ -f openneuro-meg-catalog.tar.gz ]; then
+            tar -xzf openneuro-meg-catalog.tar.gz -C artifacts
+          elif [ -n "$DATASET_IDS" ]; then
+            uv run --no-sync --project packages/pipeline python -m opm_meg_ai catalog --dataset-ids "$DATASET_IDS" --include-files \
+              --output artifacts/openneuro_meg_catalog.jsonl
+          else
+            echo "Provide dataset_ids, catalog_run_id, or a fixed dataset registry" >&2
+            exit 2
+          fi
+      - name: Build shard plan
+        env:
+          MAX_FILES: ${{ inputs.max_files_per_dataset }}
+          MODE: ${{ inputs.mode }}
+          SHARD_GB: ${{ inputs.shard_gb }}
+        run: |
+          args=(
+            artifacts/openneuro_meg_catalog.jsonl
+            --output artifacts/openneuro_meg_shards.json
+            --shard-gb "$SHARD_GB"
+            --prefer preproc
+          )
+          if [ "$MODE" = "smoke" ]; then
+            args+=(--include-raw-fallback)
+          else
+            args+=(--no-include-raw-fallback)
+          fi
+          effective_max_files="$MAX_FILES"
+          if [ -z "$effective_max_files" ] && [ "$MODE" = "smoke" ]; then effective_max_files=1; fi
+          if [ -n "$effective_max_files" ]; then args+=(--max-files-per-dataset "$effective_max_files"); fi
+          uv run --no-sync --project packages/pipeline python -m opm_meg_ai plan "${args[@]}"
+      - name: Export shard matrix
+        id: indices
+        run: |
+          uv run --no-project python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          plan=json.load(open('artifacts/openneuro_meg_shards.json'))
+          indices=[s['index'] for s in plan.get('shards', [])]
+          # GitHub matrices are limited to 256 jobs; enlarge chunks rather than dropping shards.
+          size=max(1, -(-len(indices) // 256)) if indices else 1
+          chunks=[','.join(str(i) for i in indices[index:index+size]) for index in range(0,len(indices),size)]
+          print('shard_chunks=' + json.dumps(chunks))
+          print('shard_count=' + str(len(indices)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preprocess-shard-plan
+          path: artifacts/openneuro_meg_shards.json
+          retention-days: 7
+
+  smoke-preprocess:
+    if: ${{ inputs.mode == 'smoke' && needs.plan.outputs.shard_count != '0' }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: preprocess-shard-plan
+          path: artifacts
+      - run: |
+          uv sync --locked --project packages/pipeline
+      - name: Download and preprocess shard zero
+        env:
+          CONFIG: ${{ inputs.config }}
+        run: |
+          mkdir -p data/raw tensors/smoke
+          uv run --no-sync --project packages/pipeline python -m opm_meg_ai download artifacts/openneuro_meg_shards.json \
+            --shard-index 0 --output-root data/raw --workers 2
+          uv run --no-sync --project packages/pipeline python -m opm_meg_ai preprocess artifacts/openneuro_meg_shards.json \
+            --shard-index 0 --input-root data/raw --output-dir tensors/smoke --config "$CONFIG"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smoke-meg-tensors
+          path: tensors/smoke
+          retention-days: 7
+
+  production-preprocess:
+    if: ${{ inputs.mode == 'production' && needs.plan.outputs.shard_count != '0' }}
+    needs: plan
+    runs-on: [self-hosted, linux, x64, gpu, large-storage]
+    timeout-minutes: 720
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard_chunk: ${{ fromJSON(needs.plan.outputs.shard_chunks) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: preprocess-shard-plan
+          path: artifacts
+      - run: |
+          uv sync --locked --project packages/pipeline
+      - name: Download and preprocess shard chunk
+        env:
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+          CONFIG: ${{ inputs.config }}
+          SHARD_CHUNK: ${{ matrix.shard_chunk }}
+        run: |
+          mkdir -p "${STORAGE_ROOT}/raw" "${STORAGE_ROOT}/tensors"
+          IFS=',' read -ra shard_indices <<< "$SHARD_CHUNK"
+          for shard_index in "${shard_indices[@]}"; do
+            mkdir -p "${STORAGE_ROOT}/tensors/shard-${shard_index}"
+            uv run --no-sync --project packages/pipeline python -m opm_meg_ai download artifacts/openneuro_meg_shards.json \
+              --shard-index "$shard_index" --output-root "${STORAGE_ROOT}/raw" --workers 8
+            uv run --no-sync --project packages/pipeline python -m opm_meg_ai preprocess artifacts/openneuro_meg_shards.json \
+              --shard-index "$shard_index" --input-root "${STORAGE_ROOT}/raw" \
+              --output-dir "${STORAGE_ROOT}/tensors/shard-${shard_index}" --config "$CONFIG"
+          done
+      - name: Optional object-store sync
+        if: ${{ vars.DATA_BUCKET_URI != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+          DATA_BUCKET_URI: ${{ vars.DATA_BUCKET_URI }}
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+          SHARD_CHUNK: ${{ matrix.shard_chunk }}
+        run: |
+          IFS=',' read -ra shard_indices <<< "$SHARD_CHUNK"
+          for shard_index in "${shard_indices[@]}"; do
+            aws s3 sync "${STORAGE_ROOT}/tensors/shard-${shard_index}" \
+              "${DATA_BUCKET_URI}/tensors/shard-${shard_index}" --only-show-errors
+          done

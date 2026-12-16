@@ -1,0 +1,109 @@
+name: 05 / Train OPM-MEG foundation model
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Smoke trains tiny synthetic data on CPU; production expects mounted tensors/GPUs'
+        type: choice
+        options: [smoke, production]
+        default: smoke
+      data_root:
+        description: 'Production tensor root on the runner (tensors/meg)'
+        required: false
+        default: '/mnt/opm-meg-fm/tensors/meg'
+      output_root:
+        description: 'Production output root on the runner'
+        required: false
+        default: '/mnt/opm-meg-fm/runs'
+      steps:
+        description: 'Training steps'
+        required: false
+        default: '20000'
+      nproc_per_node:
+        description: 'GPUs/processes per production node'
+        required: false
+        default: '1'
+      config:
+        description: 'Training config'
+        type: choice
+        options:
+          - configs/training/openneuro_foundation.yaml
+          - configs/training/openneuro_smoke.yaml
+        default: configs/training/openneuro_foundation.yaml
+
+jobs:
+  smoke-train:
+    if: ${{ inputs.mode == 'smoke' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: uv sync --locked --project packages/pipeline
+      - name: Write synthetic smoke recording
+        run: |
+          uv run --no-sync --project packages/pipeline python -m opm_meg_ai make-smoke-recording \
+            --output runs/smoke/recording --seconds 48
+      - name: Train one smoke run
+        env:
+          STEPS: ${{ inputs.mode == 'smoke' && '50' || inputs.steps }}
+        run: |
+          uv run --no-sync --project packages/pipeline python -m opm_meg_ai_train.training.pretrain \
+            --config configs/training/openneuro_smoke.yaml \
+            --recording runs/smoke/recording \
+            --out runs/smoke \
+            --steps "$STEPS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opm-meg-ai-smoke-run
+          path: runs/smoke
+          retention-days: 7
+
+  production-train:
+    if: ${{ inputs.mode == 'production' }}
+    runs-on: [self-hosted, linux, x64, gpu, large-storage]
+    timeout-minutes: 4320
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: uv sync --locked --project packages/pipeline
+      - name: Build data config from tensor root
+        env:
+          DATA_ROOT: ${{ inputs.data_root }}
+        run: |
+          uv run --no-sync --project packages/pipeline python -m opm_meg_ai build-data-config \
+            --tensor-root "$DATA_ROOT" \
+            --output artifacts/openneuro_meg_data.yaml
+      - name: Train
+        env:
+          DATA_ROOT: ${{ inputs.data_root }}
+          OUTPUT_ROOT: ${{ inputs.output_root }}
+          STEPS: ${{ inputs.steps }}
+          NPROC: ${{ inputs.nproc_per_node }}
+          CONFIG: ${{ inputs.config }}
+        run: |
+          uv run --no-sync --project packages/pipeline torchrun --standalone --nproc_per_node="$NPROC" \
+            -m opm_meg_ai_train.training.pretrain \
+            --config "$CONFIG" \
+            --data-config artifacts/openneuro_meg_data.yaml \
+            --out "$OUTPUT_ROOT" \
+            --steps "$STEPS"
+      - name: Optional object-store sync
+        if: ${{ vars.DATA_BUCKET_URI != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+          DATA_BUCKET_URI: ${{ vars.DATA_BUCKET_URI }}
+          OUTPUT_ROOT: ${{ inputs.output_root }}
+        run: aws s3 sync "${OUTPUT_ROOT}" "${DATA_BUCKET_URI}/runs/$(date +%Y%m%dT%H%M%SZ)" --only-show-errors

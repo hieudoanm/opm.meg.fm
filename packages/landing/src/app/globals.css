@@ -1,0 +1,113 @@
+@import 'tailwindcss';
+
+@plugin 'daisyui' {
+  themes:
+    opm-light --default,
+    opm-dark;
+}
+
+/* Light theme — same neutral ramp as the sibling model sites
+   (stroke-light / meg-light): white page, near-black ink, red only for
+   errors. */
+@plugin 'daisyui/theme' {
+  name: 'opm-light';
+  default: true;
+  prefersdark: false;
+  color-scheme: 'light';
+  --color-base-100: oklch(1 0 0);
+  --color-base-200: oklch(0.97 0 0);
+  --color-base-300: oklch(0.91 0 0);
+  --color-base-content: oklch(0.15 0 0);
+  --color-primary: oklch(0.15 0 0);
+  --color-primary-content: oklch(0.98 0 0);
+  --color-secondary: oklch(0.4 0 0);
+  --color-secondary-content: oklch(0.98 0 0);
+  --color-accent: oklch(0.15 0 0);
+  --color-accent-content: oklch(0.98 0 0);
+  --color-neutral: oklch(0.4 0 0);
+  --color-neutral-content: oklch(0.98 0 0);
+  --color-info: oklch(0.4 0 0);
+  --color-info-content: oklch(0.98 0 0);
+  --color-success: oklch(0.35 0 0);
+  --color-success-content: oklch(0.98 0 0);
+  --color-warning: oklch(0.35 0 0);
+  --color-warning-content: oklch(0.98 0 0);
+  --color-error: oklch(0.5 0.2 27);
+  --color-error-content: oklch(0.98 0 0);
+  --radius-selector: 9999px;
+  --radius-field: 0.25rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Dark theme — applies automatically under prefers-color-scheme: dark
+   (daisyui `prefersdark`); no toggle. */
+@plugin 'daisyui/theme' {
+  name: 'opm-dark';
+  default: false;
+  prefersdark: true;
+  color-scheme: 'dark';
+  --color-base-100: oklch(0.14 0 0);
+  --color-base-200: oklch(0.18 0 0);
+  --color-base-300: oklch(0.24 0 0);
+  --color-base-content: oklch(0.95 0 0);
+  --color-primary: oklch(0.95 0 0);
+  --color-primary-content: oklch(0.12 0 0);
+  --color-secondary: oklch(0.7 0 0);
+  --color-secondary-content: oklch(0.12 0 0);
+  --color-accent: oklch(0.95 0 0);
+  --color-accent-content: oklch(0.12 0 0);
+  --color-neutral: oklch(0.7 0 0);
+  --color-neutral-content: oklch(0.12 0 0);
+  --color-info: oklch(0.7 0 0);
+  --color-info-content: oklch(0.12 0 0);
+  --color-success: oklch(0.7 0 0);
+  --color-success-content: oklch(0.12 0 0);
+  --color-warning: oklch(0.75 0 0);
+  --color-warning-content: oklch(0.12 0 0);
+  --color-error: oklch(0.7 0.15 25);
+  --color-error-content: oklch(0.12 0 0);
+  --radius-selector: 9999px;
+  --radius-field: 0.25rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+body {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+.btn {
+  border-radius: 9999px;
+}
+
+/* Monochrome selection — the browser default is blue. */
+::selection {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+
+/* Terminals stay dark in every theme: re-scope the neutral tokens that
+   .mockup-code reads. */
+.mockup-code {
+  --color-neutral: oklch(0.15 0 0);
+  --color-neutral-content: oklch(0.95 0 0);
+}
+
+.mockup-code .text-base-content\/50 {
+  color: color-mix(in oklch, var(--color-neutral-content) 50%, transparent);
+}

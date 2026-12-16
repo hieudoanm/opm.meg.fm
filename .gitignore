@@ -1,0 +1,47 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.DS_Store
+
+# Data (licence-restricted / large; never push)
+/data/
+datasets/data/
+*.zip
+*.fif
+*.fif.gz
+*.zarr
+
+# Training outputs & checkpoints
+runs/
+checkpoints/
+*.pt
+*.pth
+checkpoint*.pt
+encoder*.pt
+
+# Project spec prompts (kept local)
+prompts/
+
+# Stray clone dirs
+github.com
+
+# Third-party paper binaries (parsed markdown kept in docs/references/)
+docs/references/**/pdf/
+docs/references/**/tei/
+
+# uv / build
+.uv/
+dist/
+*.egg-info/
+artifacts/
+
+# Node / pnpm (git hooks toolchain)
+node_modules/
+.turbo/
+*.tsbuildinfo
+out/
+.next/
+coverage/

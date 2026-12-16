@@ -1,0 +1,15 @@
+endpoint: https://openneuro.org/crn/graphql
+modality: MEG
+page_size: 100
+workers: 8
+include_files: true
+# Fixed OPM-MEG-only registry used by default workflow runs. Refresh metadata
+# with scripts/update-openneuro-registry.sh (writes likely_opm records only).
+# ds005107 (OPM-FACE) is currently the only public OpenNeuro dataset flagged
+# OPM; SQUID-MEG corpora are intentionally excluded.
+dataset_allowlist:
+  - ds005107 # OPM-FACE
+# Prefer preprocessed MEG derivatives. Raw recordings remain in the catalogue
+# for audit and the opm_meg_ai_set production preprocessing path.
+preferred_input: preproc
+include_raw_fallback: true

@@ -1,0 +1,114 @@
+name: 03 / Targeted MEG preprocessing
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset_ids:
+        description: 'Comma-separated dataset IDs to preprocess (required for targeted reruns)'
+        required: true
+        type: string
+      participant_label:
+        description: 'Optional single participant label for targeted reruns'
+        required: false
+        default: ''
+      config:
+        description: 'opm_meg_ai_set preprocessing config'
+        required: false
+        default: 'configs/preprocess/meg_baseline.yaml'
+        type: choice
+        options:
+          - configs/preprocess/meg_baseline.yaml
+      storage_root:
+        description: 'Self-hosted runner storage root'
+        required: false
+        default: '/mnt/opm-meg-fm'
+      download_workers:
+        description: 'Concurrent file downloads'
+        required: false
+        default: '4'
+      skip_existing:
+        description: 'Skip recordings that already have tensor outputs'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  datasets:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.parse.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Parse dataset matrix
+        id: parse
+        env:
+          DATASET_IDS: ${{ inputs.dataset_ids }}
+        run: |
+          export DATASET_IDS
+          uv run --no-project python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          ids=[part.strip() for part in os.environ['DATASET_IDS'].split(',') if part.strip()]
+          if not ids:
+              raise SystemExit('at least one dataset ID is required')
+          # GitHub matrices are limited to 256 jobs; enlarge chunks rather than dropping datasets.
+          size=max(1, -(-len(ids) // 256))
+          chunks=[','.join(ids[index:index+size]) for index in range(0,len(ids),size)]
+          print('chunks=' + json.dumps(chunks))
+          PY
+
+  preprocess:
+    needs: datasets
+    runs-on: [self-hosted, linux, x64, large-storage]
+    timeout-minutes: 2880
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        dataset_chunk: ${{ fromJSON(needs.datasets.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - name: Install tools
+        run: |
+          uv sync --locked --project packages/pipeline
+      - name: Preprocess chunk
+        env:
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+          CONFIG: ${{ inputs.config }}
+          PARTICIPANT_LABEL: ${{ inputs.participant_label }}
+          DOWNLOAD_WORKERS: ${{ inputs.download_workers }}
+          SKIP_EXISTING: ${{ inputs.skip_existing }}
+          DATASET_CHUNK: ${{ matrix.dataset_chunk }}
+        run: |
+          args=(
+            --dataset-ids "$DATASET_CHUNK"
+            --storage-root "$STORAGE_ROOT"
+            --config "$CONFIG"
+            --download-workers "$DOWNLOAD_WORKERS"
+          )
+          if [ -n "$PARTICIPANT_LABEL" ]; then args+=(--participant-label "$PARTICIPANT_LABEL"); fi
+          if [ "$SKIP_EXISTING" = "true" ]; then args+=(--skip-existing); fi
+          uv run --no-sync --project packages/pipeline python -m opm_meg_ai production-preprocess "${args[@]}"
+      - name: Optional object-store sync
+        if: ${{ vars.DATA_BUCKET_URI != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+          DATA_BUCKET_URI: ${{ vars.DATA_BUCKET_URI }}
+          STORAGE_ROOT: ${{ inputs.storage_root }}
+          DATASET_CHUNK: ${{ matrix.dataset_chunk }}
+        run: |
+          IFS=',' read -ra dataset_ids <<< "$DATASET_CHUNK"
+          for dataset_id in "${dataset_ids[@]}"; do
+            aws s3 sync "${STORAGE_ROOT}/tensors/meg/${dataset_id}" \
+              "${DATA_BUCKET_URI}/tensors/meg/${dataset_id}" --only-show-errors
+          done
