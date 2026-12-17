@@ -64,7 +64,7 @@ jobs:
             --include-raw-fallback
       - name: Compress artifacts
         run: tar -C artifacts -czf openneuro-meg-catalog.tar.gz openneuro_meg_catalog.jsonl openneuro_meg_catalog.jsonl.summary.json openneuro_meg_shards.json
-      - uses: actions/upload-artifact@v4.6.2
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: openneuro-meg-catalog
           path: openneuro-meg-catalog.tar.gz
