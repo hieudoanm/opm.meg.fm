@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0", "ruff==0.17.7"]
+dev = ["pytest==9.2.0", "ruff==0.17.8"]
 
 [build-system]
 requires = ["hatchling"]
@@ -36,4 +36,4 @@ ignore = ["E501"]
 known-first-party = ["opm_meg_model"]
 
 [dependency-groups]
-dev = ["pytest==9.2.0", "ruff==0.17.7"]
+dev = ["pytest==9.2.0", "ruff==0.17.8"]

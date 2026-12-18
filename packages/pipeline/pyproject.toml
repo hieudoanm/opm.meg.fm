@@ -39,7 +39,7 @@ pythonpath = [
 ]
 
 [dependency-groups]
-dev = ["pytest==9.2.0", "ruff==0.17.7"]
+dev = ["pytest==9.2.0", "ruff==0.17.8"]
 
 # CPU-only torch on Linux CI; default (CUDA/MPS-capable) wheels elsewhere.
 [tool.uv.sources]
