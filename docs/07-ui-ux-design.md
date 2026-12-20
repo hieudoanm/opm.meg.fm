@@ -13,7 +13,7 @@ repo basePath.
   preprocess → targeted preprocess → shard preprocess → train)
   mirroring `scripts/pipeline/01–05`.
 - **Features / CTA** — links to the GitHub repo, Actions, and the
-  `packages/python` inference package README.
+  `packages/libs/model` inference package README.
 - Shared molecules (`Navbar`, `Hero`, `Terminal`, `Features`, `CTA`,
   `Footer`, `SectionHead`) follow the convention used across
   `hieudoanm/*/packages/landing` repos; content arrives via props.

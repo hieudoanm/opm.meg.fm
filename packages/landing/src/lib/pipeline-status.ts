@@ -3,7 +3,7 @@ const ACTIONS_BASE =
 const SHIELDS_BASE =
   'https://img.shields.io/github/actions/workflow/status/hieudoanm/opm.meg.fm';
 const REGISTRY_HREF =
-  'https://github.com/hieudoanm/opm.meg.fm/blob/master/packages/pipeline/configs/catalog/openneuro_meg.yaml';
+  'https://github.com/hieudoanm/opm.meg.fm/blob/master/packages/pipelines/opm.meg/configs/catalog/openneuro_meg.yaml';
 
 export interface DatasetUse {
   id: string;

@@ -1,8 +1,8 @@
 # 04 — Architecture
 
 Package layout, pipeline stages, and GitHub Actions orchestration.
-Normative source: `packages/pipeline/src/opm_meg_ai/` plus the five
-domain packages under `packages/pipeline/`.
+Normative source: `packages/pipelines/opm.meg/src/opm_meg_ai/` plus the five
+domain packages under `packages/pipelines/opm.meg/`.
 
 ## Package map
 

@@ -1,18 +1,18 @@
 # AGENTS.md — opm.meg.fm
 
 OPM-MEG foundation model: one repo containing the OpenNeuro training
-pipeline (`packages/pipeline`, dist `opm-meg-ai`) and the model +
-inference package (`packages/python`, dist `opm-meg-model`), plus the
+pipeline (`packages/pipelines/opm.meg`, dist `opm-meg-ai`) and the model +
+inference package (`packages/libs/model`, dist `opm-meg-model`), plus the
 static-export landing site (`packages/landing`).
 
 ## Structure
 
-- `packages/pipeline/` — `opm-meg-ai` uv project: orchestration package
+- `packages/pipelines/opm.meg/` — `opm-meg-ai` uv project: orchestration package
   `src/opm_meg_ai` (OpenNeuro client/catalog/registry + pipeline stages +
   CLI) plus the five domain packages
   `opm-meg-ai-{fetch,set,train,bench,report}`, `configs/`, `tests/`,
   `pyproject.toml` + `uv.lock`. Python `>=3.12`.
-- `packages/python/` — `opm-meg-model` uv project (src layout):
+- `packages/libs/model/` — `opm-meg-model` uv project (src layout):
   `inference/` (load checkpoints, encode preprocessed runs → embeddings),
   `models/` (encoder-only transformer + decoder for pretraining),
   `tokenizers/` (geometry-aware OPM-MEG/eeg/fmri/fnirs/ieeg/meg
@@ -37,12 +37,12 @@ static-export landing site (`packages/landing`).
 ```bash
 pnpm install                 # workspace root — installs @opm.meg.fm/landing deps
 
-cd packages/pipeline
+cd packages/pipelines/opm.meg
 uv sync --locked
 uv run --no-sync pytest -q
 uv run --no-sync ruff check src tests && uv run --no-sync ruff format --check src tests
 
-cd packages/python
+cd packages/libs/model
 uv sync
 uv run pytest -q
 uv build --sdist             # dist/opm_meg_model-*.tar.gz — the release artifact
@@ -53,7 +53,7 @@ make run 1..5                # dispatch numbered pipeline workflows (DRY_RUN=1, 
 
 ## Conventions
 
-- Two independent uv projects (`packages/pipeline`, `packages/python`);
+- Two independent uv projects (`packages/pipelines/opm.meg`, `packages/libs/model`);
   run all `uv` commands with `--project <dir>` or from that directory.
   Do not download MEG datasets or run training pipelines locally —
   metadata-only catalogue smoke tests are acceptable.
@@ -76,8 +76,8 @@ make run 1..5                # dispatch numbered pipeline workflows (DRY_RUN=1, 
 ## Validation
 
 ```bash
-uv run --no-sync --project packages/pipeline pytest packages/pipeline/tests -q
-uv run --no-sync --project packages/python pytest packages/python/tests -q
+uv run --no-sync --project packages/pipelines/opm.meg pytest packages/pipelines/opm.meg/tests -q
+uv run --no-sync --project packages/libs/model pytest packages/libs/model/tests -q
 actionlint .github/workflows/*.yml
 pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build   # landing
 ```

@@ -78,7 +78,7 @@ jobs:
           python-version: '3.12'
       - name: Install tools
         run: |
-          uv sync --locked --project packages/pipeline
+          uv sync --locked --project packages/pipelines/opm.meg
       - name: Preprocess chunk
         env:
           STORAGE_ROOT: ${{ inputs.storage_root }}
@@ -96,7 +96,7 @@ jobs:
           )
           if [ -n "$PARTICIPANT_LABEL" ]; then args+=(--participant-label "$PARTICIPANT_LABEL"); fi
           if [ "$SKIP_EXISTING" = "true" ]; then args+=(--skip-existing); fi
-          uv run --no-sync --project packages/pipeline python -m opm_meg_ai production-preprocess "${args[@]}"
+          uv run --no-sync --project packages/pipelines/opm.meg python -m opm_meg_ai production-preprocess "${args[@]}"
       - name: Optional object-store sync
         if: ${{ vars.DATA_BUCKET_URI != '' }}
         env:

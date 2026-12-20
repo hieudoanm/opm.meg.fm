@@ -13,7 +13,7 @@ Product vision and scope for `opm.meg.fm`.
   heterogeneous — raw FIF/BTi/CTF recordings, empty-room calibrations,
   and SQUID vs OPM sensor types are mixed, licences vary, and
   corpus-scale MNE preprocessing is infeasible on hosted runners.
-- **Surfaces:** `opm-meg-ai` CLI (`packages/pipeline`), five GitHub
+- **Surfaces:** `opm-meg-ai` CLI (`packages/pipelines/opm.meg`), five GitHub
   Actions pipeline workflows, `scripts/pipeline/01–05` dispatch
   wrappers, `packages/landing` site, and the checked-in dataset
   registry `configs/catalog/openneuro_meg.yaml`.

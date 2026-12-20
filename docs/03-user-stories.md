@@ -47,6 +47,6 @@
 
 - **US-8** As a visitor, I want a page explaining the pipeline stages
   and links to the repo and the inference package in
-  `packages/python` so that I can evaluate the project.
+  `packages/libs/model` so that I can evaluate the project.
   _Acceptance:_ `packages/landing` builds to a static page describing
   catalog → preprocess → tensorize → train.

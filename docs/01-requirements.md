@@ -43,7 +43,7 @@
 
 ## Non-functional requirements
 
-- **NFR-1** One uv project under `packages/pipeline` ships six packages:
+- **NFR-1** One uv project under `packages/pipelines/opm.meg` ships six packages:
   the `opm_meg_ai` orchestrator plus `opm_meg_ai_{fetch,set,train,
 bench,report}`; `uv.lock` committed; `uv sync --locked` reproduces CI.
 - **NFR-2** Python ≥3.12; heavy deps (`mne`, `torch`, `zarr`) are

@@ -126,11 +126,11 @@ run:
 	esac
 
 lint:
-	uv run --no-sync --project packages/pipeline ruff check packages/pipeline/src packages/pipeline/tests
-	uv run --no-sync --project packages/pipeline ruff format --check packages/pipeline/src packages/pipeline/tests
+	uv run --no-sync --project packages/pipelines/opm.meg ruff check packages/pipelines/opm.meg/src packages/pipelines/opm.meg/tests
+	uv run --no-sync --project packages/pipelines/opm.meg ruff format --check packages/pipelines/opm.meg/src packages/pipelines/opm.meg/tests
 
 test:
-	uv run --no-sync --project packages/pipeline pytest packages/pipeline/tests -q
+	uv run --no-sync --project packages/pipelines/opm.meg pytest packages/pipelines/opm.meg/tests -q
 
 verify: lint test
 

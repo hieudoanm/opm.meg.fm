@@ -2,7 +2,7 @@
 
 OPM-MEG foundation model — one repository containing the full stack:
 
-- **Training pipeline** (`packages/pipeline`, dist `opm-meg-ai`) —
+- **Training pipeline** (`packages/pipelines/opm.meg`, dist `opm-meg-ai`) —
   self-supervised pretraining on optically-pumped-magnetometer MEG.
   Training data comes **exclusively from OpenNeuro OPM-MEG datasets**:
   the pipeline catalogues public MEG datasets, selects OPM-MEG corpora
@@ -10,7 +10,7 @@ OPM-MEG foundation model — one repository containing the full stack:
   flagged OPM), downloads BIDS snapshots, preprocesses recordings with
   MNE via `opm_meg_ai_set`, and pretrains the foundation model in
   `opm_meg_ai_train`.
-- **Model + inference** (`packages/python`, dist `opm-meg-model`) —
+- **Model + inference** (`packages/libs/model`, dist `opm-meg-model`) —
   standalone inference package: load checkpoints, encode preprocessed
   OPM-MEG recordings, extract embeddings. CPU and GPU. No training
   dependencies.
@@ -63,7 +63,7 @@ scripts/                   # trigger-workflow.sh, openneuro-dataset-ids.sh,
 ## Inference quickstart
 
 ```bash
-cd packages/python
+cd packages/libs/model
 uv sync   # or: pip install torch numpy zarr
 ```
 
@@ -104,7 +104,7 @@ scripts/update-openneuro-registry.sh   # refresh the dataset registry
 ## Quickstart
 
 ```bash
-cd packages/pipeline
+cd packages/pipelines/opm.meg
 uv sync --locked
 uv run --no-sync pytest -q
 uv run --no-sync python -m opm_meg_ai --help

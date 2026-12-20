@@ -1,6 +1,6 @@
 # 06 — API Specification
 
-Normative surface: `opm-meg-ai` CLI (`packages/pipeline/src/opm_meg_ai/cli.py`,
+Normative surface: `opm-meg-ai` CLI (`packages/pipelines/opm.meg/src/opm_meg_ai/cli.py`,
 also `python -m opm_meg_ai`), workflow dispatch inputs, and `scripts/`
 wrappers.
 

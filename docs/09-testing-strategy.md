@@ -4,7 +4,7 @@
 
 | Layer             | Where                                                                                 | What                                                                                                                                                                                                  |
 | ----------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit (metadata)   | `packages/pipeline/tests/`                                                            | File-kind classification, catalog record building, registry read/write, OPM heuristics, shard determinism, preprocess orchestration, production planning, training command rendering, smoke recording |
+| Unit (metadata)   | `packages/pipelines/opm.meg/tests/`                                                            | File-kind classification, catalog record building, registry read/write, OPM heuristics, shard determinism, preprocess orchestration, production planning, training command rendering, smoke recording |
 | Smoke (hosted CI) | `ci.yml` `test` job                                                                   | `uv sync --locked` + `pytest` — seconds, no downloads                                                                                                                                                 |
 | Pipeline smoke    | `04-preprocess-meg.yml mode=smoke`, `05-train-foundation.yml mode=smoke`              | One dataset shard / synthetic recording on `ubuntu-latest`                                                                                                                                            |
 | E2E production    | `02-openneuro-production.yml`, `03-meg-targeted-preprocess.yml`, `04 mode=production` | Self-hosted runners; operator-triggered only                                                                                                                                                          |
@@ -28,10 +28,10 @@
 
 ## Acceptance criteria
 
-- `uv run --no-sync pytest -q` green inside `packages/pipeline`
+- `uv run --no-sync pytest -q` green inside `packages/pipelines/opm.meg`
   (128 tests at last full run).
-- `uv run --no-sync ruff check packages/pipeline` and
-  `ruff format --check packages/pipeline` clean.
+- `uv run --no-sync ruff check packages/pipelines/opm.meg` and
+  `ruff format --check packages/pipelines/opm.meg` clean.
 - `actionlint .github/workflows/*.yml` clean.
 - New pipeline behaviour ships with a metadata-level unit test where
   feasible; imaging-dependent paths get a `mode=smoke` workflow check.

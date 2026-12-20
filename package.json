@@ -39,10 +39,10 @@
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,md,mdx,css,scss,html,yml,yaml}": "prettier --cache --write",
     "*.py": [
-      "uv run --no-sync --project packages/pipeline ruff check --fix",
-      "uv run --no-sync --project packages/pipeline ruff format",
-      "uv run --no-sync --project packages/python ruff check --fix",
-      "uv run --no-sync --project packages/python ruff format"
+      "uv run --no-sync --project packages/pipelines/opm.meg ruff check --fix",
+      "uv run --no-sync --project packages/pipelines/opm.meg ruff format",
+      "uv run --no-sync --project packages/libs/model ruff check --fix",
+      "uv run --no-sync --project packages/libs/model ruff format"
     ]
   }
 }

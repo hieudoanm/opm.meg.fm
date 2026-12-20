@@ -7,10 +7,10 @@ CI, self-hosted runners, artifacts, and GitHub Pages.
 - Triggers: push to `master`, PRs; concurrency group cancels superseded
   runs.
 - `lint` job (`ubuntu-latest`): `uvx ruff@0.15.8 check` +
-  `format --check` over `packages/pipeline`.
-- `test` job: `uv sync --locked --project packages/pipeline` then
-  `uv run --no-sync --project packages/pipeline pytest
-packages/pipeline/tests/ -q`.
+  `format --check` over `packages/pipelines/opm.meg`.
+- `test` job: `uv sync --locked --project packages/pipelines/opm.meg` then
+  `uv run --no-sync --project packages/pipelines/opm.meg pytest
+packages/pipelines/opm.meg/tests/ -q`.
 - `ci-landing.yaml`: lint + typecheck + build for `packages/landing` on
   landing-path changes.
 - Pre-commit hooks (husky + lint-staged + commitlint) enforce prettier

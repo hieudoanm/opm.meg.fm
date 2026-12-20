@@ -46,16 +46,16 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install dependencies
-        run: uv sync --locked --project packages/pipeline
+        run: uv sync --locked --project packages/pipelines/opm.meg
       - name: Write synthetic smoke recording
         run: |
-          uv run --no-sync --project packages/pipeline python -m opm_meg_ai make-smoke-recording \
+          uv run --no-sync --project packages/pipelines/opm.meg python -m opm_meg_ai make-smoke-recording \
             --output runs/smoke/recording --seconds 48
       - name: Train one smoke run
         env:
           STEPS: ${{ inputs.mode == 'smoke' && '50' || inputs.steps }}
         run: |
-          uv run --no-sync --project packages/pipeline python -m opm_meg_ai_train.training.pretrain \
+          uv run --no-sync --project packages/pipelines/opm.meg python -m opm_meg_ai_train.training.pretrain \
             --config configs/training/openneuro_smoke.yaml \
             --recording runs/smoke/recording \
             --out runs/smoke \
@@ -76,12 +76,12 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install
-        run: uv sync --locked --project packages/pipeline
+        run: uv sync --locked --project packages/pipelines/opm.meg
       - name: Build data config from tensor root
         env:
           DATA_ROOT: ${{ inputs.data_root }}
         run: |
-          uv run --no-sync --project packages/pipeline python -m opm_meg_ai build-data-config \
+          uv run --no-sync --project packages/pipelines/opm.meg python -m opm_meg_ai build-data-config \
             --tensor-root "$DATA_ROOT" \
             --output artifacts/openneuro_meg_data.yaml
       - name: Train
@@ -92,7 +92,7 @@ jobs:
           NPROC: ${{ inputs.nproc_per_node }}
           CONFIG: ${{ inputs.config }}
         run: |
-          uv run --no-sync --project packages/pipeline torchrun --standalone --nproc_per_node="$NPROC" \
+          uv run --no-sync --project packages/pipelines/opm.meg torchrun --standalone --nproc_per_node="$NPROC" \
             -m opm_meg_ai_train.training.pretrain \
             --config "$CONFIG" \
             --data-config artifacts/openneuro_meg_data.yaml \

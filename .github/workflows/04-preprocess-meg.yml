@@ -55,7 +55,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install
         run: |
-          uv sync --locked --project packages/pipeline
+          uv sync --locked --project packages/pipelines/opm.meg
       - name: Prepare catalogue
         env:
           DATASET_IDS: ${{ inputs.dataset_ids }}
@@ -65,7 +65,7 @@ jobs:
           if [ -f openneuro-meg-catalog.tar.gz ]; then
             tar -xzf openneuro-meg-catalog.tar.gz -C artifacts
           elif [ -n "$DATASET_IDS" ]; then
-            uv run --no-sync --project packages/pipeline python -m opm_meg_ai catalog --dataset-ids "$DATASET_IDS" --include-files \
+            uv run --no-sync --project packages/pipelines/opm.meg python -m opm_meg_ai catalog --dataset-ids "$DATASET_IDS" --include-files \
               --output artifacts/openneuro_meg_catalog.jsonl
           else
             echo "Provide dataset_ids, catalog_run_id, or a fixed dataset registry" >&2
@@ -91,7 +91,7 @@ jobs:
           effective_max_files="$MAX_FILES"
           if [ -z "$effective_max_files" ] && [ "$MODE" = "smoke" ]; then effective_max_files=1; fi
           if [ -n "$effective_max_files" ]; then args+=(--max-files-per-dataset "$effective_max_files"); fi
-          uv run --no-sync --project packages/pipeline python -m opm_meg_ai plan "${args[@]}"
+          uv run --no-sync --project packages/pipelines/opm.meg python -m opm_meg_ai plan "${args[@]}"
       - name: Export shard matrix
         id: indices
         run: |
@@ -126,15 +126,15 @@ jobs:
           name: preprocess-shard-plan
           path: artifacts
       - run: |
-          uv sync --locked --project packages/pipeline
+          uv sync --locked --project packages/pipelines/opm.meg
       - name: Download and preprocess shard zero
         env:
           CONFIG: ${{ inputs.config }}
         run: |
           mkdir -p data/raw tensors/smoke
-          uv run --no-sync --project packages/pipeline python -m opm_meg_ai download artifacts/openneuro_meg_shards.json \
+          uv run --no-sync --project packages/pipelines/opm.meg python -m opm_meg_ai download artifacts/openneuro_meg_shards.json \
             --shard-index 0 --output-root data/raw --workers 2
-          uv run --no-sync --project packages/pipeline python -m opm_meg_ai preprocess artifacts/openneuro_meg_shards.json \
+          uv run --no-sync --project packages/pipelines/opm.meg python -m opm_meg_ai preprocess artifacts/openneuro_meg_shards.json \
             --shard-index 0 --input-root data/raw --output-dir tensors/smoke --config "$CONFIG"
       - uses: actions/upload-artifact@v7.0.2
         with:
@@ -162,7 +162,7 @@ jobs:
           name: preprocess-shard-plan
           path: artifacts
       - run: |
-          uv sync --locked --project packages/pipeline
+          uv sync --locked --project packages/pipelines/opm.meg
       - name: Download and preprocess shard chunk
         env:
           STORAGE_ROOT: ${{ inputs.storage_root }}
@@ -173,9 +173,9 @@ jobs:
           IFS=',' read -ra shard_indices <<< "$SHARD_CHUNK"
           for shard_index in "${shard_indices[@]}"; do
             mkdir -p "${STORAGE_ROOT}/tensors/shard-${shard_index}"
-            uv run --no-sync --project packages/pipeline python -m opm_meg_ai download artifacts/openneuro_meg_shards.json \
+            uv run --no-sync --project packages/pipelines/opm.meg python -m opm_meg_ai download artifacts/openneuro_meg_shards.json \
               --shard-index "$shard_index" --output-root "${STORAGE_ROOT}/raw" --workers 8
-            uv run --no-sync --project packages/pipeline python -m opm_meg_ai preprocess artifacts/openneuro_meg_shards.json \
+            uv run --no-sync --project packages/pipelines/opm.meg python -m opm_meg_ai preprocess artifacts/openneuro_meg_shards.json \
               --shard-index "$shard_index" --input-root "${STORAGE_ROOT}/raw" \
               --output-dir "${STORAGE_ROOT}/tensors/shard-${shard_index}" --config "$CONFIG"
           done

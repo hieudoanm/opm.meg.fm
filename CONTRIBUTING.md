@@ -1,10 +1,10 @@
 # Contributing
 
-- Python ≥3.12, `uv sync --locked --project packages/pipeline` to install,
-  `uv run --no-sync --project packages/pipeline pytest packages/pipeline/tests/` to test
+- Python ≥3.12, `uv sync --locked --project packages/pipelines/opm.meg` to install,
+  `uv run --no-sync --project packages/pipelines/opm.meg pytest packages/pipelines/opm.meg/tests/` to test
   (pytest `pythonpath` covers `src/` and the `opm-meg-ai-*` subprojects automatically).
-- For `python -m` CLIs outside pytest, run from `packages/pipeline` or set
-  `PYTHONPATH=packages/pipeline/src:packages/pipeline/opm-meg-ai-fetch:packages/pipeline/opm-meg-ai-set:packages/pipeline/opm-meg-ai-train:packages/pipeline/opm-meg-ai-bench:packages/pipeline/opm-meg-ai-report`.
+- For `python -m` CLIs outside pytest, run from `packages/pipelines/opm.meg` or set
+  `PYTHONPATH=packages/pipelines/opm.meg/src:packages/pipelines/opm.meg/opm-meg-ai-fetch:packages/pipelines/opm.meg/opm-meg-ai-set:packages/pipelines/opm.meg/opm-meg-ai-train:packages/pipelines/opm.meg/opm-meg-ai-bench:packages/pipelines/opm.meg/opm-meg-ai-report`.
 - The OpenNeuro pipeline CLI is `python -m opm_meg_ai` (see `--help`);
   dataset registry refresh: `scripts/update-openneuro-registry.sh`.
 - Heavy experiments (dataset downloads, MEG preprocessing, training) run on

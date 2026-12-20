@@ -1,7 +1,7 @@
 # 05 — Data Model
 
 Artifacts exchanged between pipeline stages. Normative schemas live in
-`packages/pipeline/src/opm_meg_ai/{openneuro, pipeline}/` and
+`packages/pipelines/opm.meg/src/opm_meg_ai/{openneuro, pipeline}/` and
 `opm-meg-ai-set/opm_meg_ai_set/`.
 
 ## Catalog record (JSONL)

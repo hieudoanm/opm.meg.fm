@@ -325,7 +325,7 @@ const Home: FC = () => (
       <Terminal
         lines={[
           '$ git clone git@github.com:hieudoanm/opm.meg.fm.git',
-          '$ cd opm.meg.fm/packages/python',
+          '$ cd opm.meg.fm/packages/libs/model',
           '$ uv sync',
           '$ uv run pytest -q    # 14 tests, no data needed',
         ]}
@@ -346,8 +346,8 @@ const Home: FC = () => (
         </p>
         <p>
           One repository holds both halves: the OpenNeuro training pipeline in{' '}
-          <InlineCode>packages/pipeline</InlineCode> and the inference package
-          in <InlineCode>packages/python</InlineCode>.
+          <InlineCode>packages/pipelines/opm.meg</InlineCode> and the inference package
+          in <InlineCode>packages/libs/model</InlineCode>.
         </p>
       </Section>
 
@@ -408,7 +408,7 @@ const Home: FC = () => (
         />
         <p className="text-base-content/60 pt-2 text-sm">
           Install with <InlineCode>uv sync</InlineCode> inside{' '}
-          <InlineCode>packages/python</InlineCode>, or{' '}
+          <InlineCode>packages/libs/model</InlineCode>, or{' '}
           <InlineCode>pip install torch numpy zarr</InlineCode> plus this
           package.
         </p>
@@ -482,7 +482,7 @@ const Home: FC = () => (
       }}
       secondary={{
         label: 'Read the package README',
-        href: `${GITHUB_URL}/blob/master/packages/python/README.md`,
+        href: `${GITHUB_URL}/blob/master/packages/libs/model/README.md`,
         external: true,
       }}
     />

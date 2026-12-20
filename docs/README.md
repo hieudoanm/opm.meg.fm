@@ -38,7 +38,7 @@ OpenNeuro MEG corpus, selects datasets with raw recordings, preprocesses
 them into Zarr tensor runs on self-hosted GitHub Actions runners, and
 trains masked-reconstruction foundation models with the in-repo
 `opm_meg_ai_train` package. The released model package
-(`opm_meg_model` inference + models) lives in `packages/python`.
+(`opm_meg_model` inference + models) lives in `packages/libs/model`.
 
 ## 2. Target users
 
@@ -87,7 +87,7 @@ See [`01-requirements.md`](01-requirements.md).
 
 | Surface              | Purpose                                                                                                                 |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `packages/pipeline`  | `opm-meg-ai` uv project: `opm_meg_ai` orchestration + `opm_meg_ai_{fetch,set,train,bench,report}` domain packages + CLI |
+| `packages/pipelines/opm.meg`  | `opm-meg-ai` uv project: `opm_meg_ai` orchestration + `opm_meg_ai_{fetch,set,train,bench,report}` domain packages + CLI |
 | `packages/landing`   | Next.js static-export site → GitHub Pages                                                                               |
 | `scripts/`           | `trigger-workflow.sh`, `pipeline/01–05` dispatch wrappers, registry helpers, `ci.sh`                                    |
 | `docs/research/`     | Per-topic research/design notes (model, tokenizer, datasets, Meta audit)                                                |
@@ -126,7 +126,7 @@ See [`11-deployment.md`](11-deployment.md) and [`12-operations.md`](12-operation
 ## 13. Contributing
 
 See [`AGENTS.md`](../AGENTS.md), `CONTRIBUTING.md`, and
-`packages/pipeline/AGENTS.md`-style conventions in each package.
+`packages/pipelines/opm.meg/AGENTS.md`-style conventions in each package.
 
 ## 14. License
 

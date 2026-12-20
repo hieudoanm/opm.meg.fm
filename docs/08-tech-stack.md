@@ -2,7 +2,7 @@
 
 Allowed technologies and dependency policy.
 
-## Python (`packages/pipeline`)
+## Python (`packages/pipelines/opm.meg`)
 
 - **Python ≥3.12**, managed exclusively by `uv`; `uv.lock` committed;
   `pyproject.toml` is the single project manifest.
@@ -29,7 +29,7 @@ Allowed technologies and dependency policy.
 
 - **Husky** + **lint-staged** + **commitlint** (conventional commits):
   pre-commit runs prettier on web/doc files and
-  `uv run --project packages/pipeline --no-sync ruff check --fix` +
+  `uv run --project packages/pipelines/opm.meg --no-sync ruff check --fix` +
   `ruff format` on `*.py`; commit-msg enforces conventional subjects.
 - **pnpm workspace** (`packages/*`) at repo root for JS tooling only —
   the Python project is not a pnpm package.

@@ -16,13 +16,13 @@ run(
     "data/ucl_opm_auditory/extracted/auditory_OPM_stationary/sub-002/ses-001/meg",
     "data/ucl_opm_auditory/preprocessed/run-001",
     "--config",
-    "packages/pipeline/opm-meg-ai-set/opm_meg_ai_set/configs/ucl_baseline.yaml",
+    "packages/pipelines/opm.meg/opm-meg-ai-set/opm_meg_ai_set/configs/ucl_baseline.yaml",
 )
 run(
     "-m",
     "opm_meg_ai_train.training.pretrain",
     "--config",
-    "packages/pipeline/configs/training/masked_reconstruction.yaml",
+    "packages/pipelines/opm.meg/configs/training/masked_reconstruction.yaml",
     "--recording",
     "data/ucl_opm_auditory/preprocessed/run-001",
     "--out",

@@ -71,7 +71,7 @@ describe('Home page', () => {
       screen.getByRole('link', { name: 'Read the package README' })
     ).toHaveAttribute(
       'href',
-      'https://github.com/hieudoanm/opm.meg.fm/blob/master/packages/python/README.md'
+      'https://github.com/hieudoanm/opm.meg.fm/blob/master/packages/libs/model/README.md'
     );
   });
 });

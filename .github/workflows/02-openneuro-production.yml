@@ -62,7 +62,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install metadata tools
         run: |
-          uv sync --locked --project packages/pipeline
+          uv sync --locked --project packages/pipelines/opm.meg
       - name: Select datasets
         env:
           DATASET_IDS: ${{ inputs.dataset_ids }}
@@ -80,7 +80,7 @@ jobs:
             if [ -f openneuro-meg-catalog.tar.gz ]; then
               tar -xzf openneuro-meg-catalog.tar.gz -C artifacts
             elif [ -n "$DATASET_IDS" ]; then
-              uv run --no-sync --project packages/pipeline python -m opm_meg_ai catalog --dataset-ids "$DATASET_IDS" --include-files \
+              uv run --no-sync --project packages/pipelines/opm.meg python -m opm_meg_ai catalog --dataset-ids "$DATASET_IDS" --include-files \
                 --output artifacts/openneuro_meg_catalog.jsonl
             else
               echo "Provide dataset_ids, a catalog_run_id containing openneuro-meg-catalog, or a fixed dataset registry" >&2
@@ -88,7 +88,7 @@ jobs:
             fi
             args=(artifacts/openneuro_meg_catalog.jsonl --output artifacts/production_datasets.json)
             if [ -n "$MAX_DATASETS" ]; then args+=(--max-datasets "$MAX_DATASETS"); fi
-            uv run --no-sync --project packages/pipeline python -m opm_meg_ai select-production-datasets "${args[@]}"
+            uv run --no-sync --project packages/pipelines/opm.meg python -m opm_meg_ai select-production-datasets "${args[@]}"
           fi
       - name: Build matrix chunks
         id: chunks
@@ -129,7 +129,7 @@ jobs:
           python-version: '3.12'
       - name: Install production tools
         run: |
-          uv sync --locked --project packages/pipeline
+          uv sync --locked --project packages/pipelines/opm.meg
       - name: Download and preprocess chunk
         env:
           STORAGE_ROOT: ${{ inputs.storage_root }}
@@ -147,7 +147,7 @@ jobs:
           )
           if [ -n "$PARTICIPANT_LABEL" ]; then args+=(--participant-label "$PARTICIPANT_LABEL"); fi
           if [ "$SKIP_EXISTING" != "true" ]; then args+=(--no-skip-existing); fi
-          uv run --no-sync --project packages/pipeline python -m opm_meg_ai production-preprocess "${args[@]}"
+          uv run --no-sync --project packages/pipelines/opm.meg python -m opm_meg_ai production-preprocess "${args[@]}"
       - name: Optional object-store sync
         if: ${{ vars.DATA_BUCKET_URI != '' }}
         env:

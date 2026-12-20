@@ -19,7 +19,7 @@ describe('OperationsSection', () => {
       screen.getByRole('link', { name: 'Inspect the full registry' })
     ).toHaveAttribute(
       'href',
-      'https://github.com/hieudoanm/opm.meg.fm/blob/master/packages/pipeline/configs/catalog/openneuro_meg.yaml'
+      'https://github.com/hieudoanm/opm.meg.fm/blob/master/packages/pipelines/opm.meg/configs/catalog/openneuro_meg.yaml'
     );
   });
 
