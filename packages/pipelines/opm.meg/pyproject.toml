@@ -1,6 +1,6 @@
 [project]
 name = "opm-meg-ai"
-version = "0.1.0"
+version = "0.0.1"
 description = "OPM-first brain foundation model: datasets, preprocessing, tokenisation, models, objectives, evaluation"
 requires-python = ">=3.12"
 dependencies = [
