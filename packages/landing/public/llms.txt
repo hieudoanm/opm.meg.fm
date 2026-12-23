@@ -1,0 +1,7 @@
+# opm.meg.fm
+
+> opm.meg.fm is the OPM-MEG foundation model repo: an OpenNeuro training pipeline that turns public optically-pumped-magnetometer MEG datasets into encoder checkpoints, plus a small inference package for geometry-aware embeddings.
+
+- Site: https://hieudoanm.github.io/opm.meg.fm/
+- Source: https://github.com/hieudoanm/opm.meg.fm
+- License: MIT
