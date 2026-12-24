@@ -7,7 +7,7 @@ dependencies = [
     "mne==1.13.2",
     "numpy==2.5.5",
     "torch==2.15.0",
-    "zarr==3.4.2",
+    "zarr==3.5.0",
     "pyyaml==6.0.5",
     "matplotlib==3.11.2",
     "scipy==1.18.1",
