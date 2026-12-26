@@ -4,7 +4,7 @@ version = "0.0.1"
 description = "Standalone inference package for the OPM-MEG foundation model"
 requires-python = ">=3.12"
 dependencies = [
-    "torch==2.15.0",
+    "torch==2.16.0",
     "numpy==2.5.5",
     "zarr==3.5.0",
 ]
