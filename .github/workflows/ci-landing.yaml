@@ -45,7 +45,7 @@ jobs:
       - name: Typecheck
         run: pnpm --filter '@opm.meg.fm/landing' run typecheck
       - name: Test
-        run: pnpm --filter '@opm.meg.fm/landing' run test
+        run: pnpm --filter '@opm.meg.fm/landing' run test:coverage
       - name: Build static export
         working-directory: packages/landing
         run: pnpm run build
