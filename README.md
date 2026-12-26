@@ -21,6 +21,10 @@ small public OPM-MEG data regime.
 
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+## Screenshots
+
+![opm.meg.fm landing — pipeline status, dataset registry, and model overview](packages/landing/screenshots/00-home.png)
+
 ## Status
 
 Phases 00–13 complete: dataset registry → preprocessing → recording
