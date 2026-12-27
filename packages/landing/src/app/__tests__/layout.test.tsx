@@ -16,8 +16,6 @@ describe('RootLayout', () => {
     expect(
       screen.getByRole('navigation', { name: 'Footer' })
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/OPM-MEG foundation model/)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/OPM-MEG foundation model/)).toBeInTheDocument();
   });
 });

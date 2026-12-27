@@ -11,7 +11,9 @@ describe('Home page', () => {
         name: 'One encoder for magnetoencephalography.',
       })
     ).toBeInTheDocument();
-    expect(screen.getAllByText('OPM dataset in registry').length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getAllByText('OPM dataset in registry').length
+    ).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('benchmark tasks')).toBeInTheDocument();
     expect(screen.getByText('published checkpoints')).toBeInTheDocument();
   });
