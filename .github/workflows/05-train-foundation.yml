@@ -42,9 +42,10 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          python-version: '3.12'
+          install: 'uv'
       - name: Install dependencies
         run: uv sync --locked --project packages/pipelines/opm.meg
       - name: Write synthetic smoke recording
@@ -72,9 +73,6 @@ jobs:
     timeout-minutes: 4320
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: '3.12'
       - name: Install
         run: uv sync --locked --project packages/pipelines/opm.meg
       - name: Build data config from tensor root

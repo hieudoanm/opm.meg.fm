@@ -44,9 +44,10 @@ jobs:
       shard_count: ${{ steps.indices.outputs.shard_count }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          python-version: '3.12'
+          install: 'uv'
       - uses: actions/download-artifact@v8.0.2
         if: ${{ inputs.catalog_run_id != '' }}
         with:
@@ -118,9 +119,6 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: '3.12'
       - uses: actions/download-artifact@v8.0.2
         with:
           name: preprocess-shard-plan
@@ -154,9 +152,6 @@ jobs:
         shard_chunk: ${{ fromJSON(needs.plan.outputs.shard_chunks) }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: '3.12'
       - uses: actions/download-artifact@v8.0.2
         with:
           name: preprocess-shard-plan
