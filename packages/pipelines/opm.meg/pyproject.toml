@@ -5,7 +5,7 @@ description = "OPM-first brain foundation model: datasets, preprocessing, tokeni
 requires-python = ">=3.12"
 dependencies = [
     "mne==1.13.2",
-    "numpy==2.5.5",
+    "numpy==2.6.0",
     "torch==2.15.0",
     "zarr==3.5.0",
     "pyyaml==6.0.5",
