@@ -2,9 +2,19 @@ name: CI
 
 on:
   push:
+    paths:
+      - '.github/workflows/ci.yml'
+      - '.ovm.toml'
+      - packages/pipelines/**
+      - packages/libs/**
     branches: [master]
     tags: ["v*"]
   pull_request:
+    paths:
+      - '.github/workflows/ci.yml'
+      - '.ovm.toml'
+      - packages/pipelines/**
+      - packages/libs/**
   workflow_dispatch:
 
 permissions:
