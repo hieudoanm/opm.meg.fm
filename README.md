@@ -36,34 +36,6 @@ targeted → shards → train) mirrors `stroke.ai`. **130 tests passing.**
 No trained release checkpoint yet — see `docs/research/RELEASE.md` for
 blockers (data licence, stimulus media).
 
-## Layout
-
-```text
-packages/
-  pipeline/               # uv project (dist: opm-meg-ai)
-    src/opm_meg_ai/       # OpenNeuro orchestration: openneuro/ + pipeline/ + cli
-    opm-meg-ai-fetch/     # dataset registry, downloaders, validators
-    opm-meg-ai-set/       # preprocessing→Zarr pipeline, tokenisers, recording schema
-    opm-meg-ai-train/     # models, objectives, training, stimuli, inference, UBE adapter
-    opm-meg-ai-bench/     # OPM NeuralBench evaluation suite
-    opm-meg-ai-report/    # run QC + event alignment + HTML/JSON reports
-    configs/              # catalog registry, preprocess + training configs
-    tests/                # test suite
-  python/                 # uv project (dist: opm-meg-model) — inference package
-    src/opm_meg_model/    # inference/, models/, tokenizers/, adapters/
-    tests/
-  landing/                # marketing site (Next.js static export)
-docs/                      # product spec 00-12 + research/ + references/
-research/                  # manuscript draft, figures, tables, references
-examples/                  # researcher-facing usage scripts
-scripts/                   # trigger-workflow.sh, openneuro-dataset-ids.sh,
-                            # update-openneuro-registry.sh, pipeline/01..05
-```
-
-`opm_meg_ai` is the pipeline CLI (`python -m opm_meg_ai`): `catalog`,
-`update-registry`, `plan`, `download`, `preprocess`,
-`production-preprocess`, `build-data-config`, `train-command`, …
-
 ## Inference quickstart
 
 ```bash
