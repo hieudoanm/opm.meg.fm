@@ -1,0 +1,9 @@
+/* TEAM */
+Project: opm.meg.fm
+Site: https://hieudoanm.github.io/opm.meg.fm/
+Source: https://github.com/hieudoanm/opm.meg.fm
+
+/* SITE */
+Last update: 2026/02/24
+Language: English
+Doctype: HTML5
